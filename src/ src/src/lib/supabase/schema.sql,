@@ -1,0 +1,41 @@
+
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete restrict,
+  full_name text not null,
+  username text unique not null,
+  age integer,
+  role text default 'Dubbing',
+  avatar_url text,
+  status text default 'active',
+  points integer default 0,
+  created_at timestamptz default now()
+);
+
+create table public.jobs (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  category text,
+  description text,
+  created_at timestamptz default now()
+);
+
+create table public.job_assignments (
+  id uuid primary key default gen_random_uuid(),
+  job_id uuid references public.jobs(id),
+  member_id uuid references public.profiles(id),
+  status text default 'assigned',
+  created_at timestamptz default now()
+);
+
+create table public.point_history (
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid references public.profiles(id),
+  points_change integer not null,
+  reason text,
+  created_at timestamptz default now()
+);
+
+alter table public.profiles enable row level security;
+alter table public.jobs enable row level security;
+alter table public.job_assignments enable row level security;
+alter table public.point_history enable row level security;
